@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Задачи | РЖД-ТехСервис</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header"></header>
+    <main class="main" id="tasksPage">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <h2 style="font-size: 24px;"><i class="fas fa-tasks"></i> Задачи</h2>
+        <div style="display: flex; gap: 1rem;">
+          <select class="form-select" id="projectFilter" style="width: auto;"><option value="">Все проекты</option></select>
+          <button class="btn btn-primary" onclick="openTaskModal()"><i class="fas fa-plus"></i> Новая задача</button>
+        </div>
+      </div>
+      
+      <div class="filters">
+        <button class="filter-item active" data-filter="all">Все</button>
+        <button class="filter-item" data-filter="new">Новые</button>
+        <button class="filter-item" data-filter="in_progress">В работе</button>
+        <button class="filter-item" data-filter="completed">Завершённые</button>
+      </div>
+      
+      <div class="table-wrapper">
+        <table class="table" id="tasksTable">
+          <thead>
+            <tr>
+              <th>Задача</th>
+              <th>Проект</th>
+              <th>Исполнитель</th>
+              <th>Приоритет</th>
+              <th>Срок</th>
+              <th>Статус</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="7" class="empty-state"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- Модалка задачи -->
+    <div class="modal-overlay" id="taskModal">
+      <div class="modal" style="max-width: 500px;">
+        <div class="modal-header">
+          <h3 id="taskModalTitle"><i class="fas fa-plus"></i> Новая задача</h3>
+          <button class="modal-close" onclick="closeModal('taskModal')">&times;</button>
+        </div>
+        <form id="taskForm" onsubmit="saveTask(event)">
+          <div class="modal-body">
+            <div class="form-group"><label class="form-label">Название *</label><input type="text" class="form-input" id="taskName" required></div>
+            <div class="form-group"><label class="form-label">Проект</label><select class="form-select" id="taskProject"><option value="">Выберите проект</option></select></div>
+            <div class="form-group"><label class="form-label">Исполнитель</label><select class="form-select" id="taskAssignee"><option value="">Выберите исполнителя</option></select></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group"><label class="form-label">Приоритет</label><select class="form-select" id="taskPriority"><option value="low">Низкий</option><option value="medium" selected>Средний</option><option value="high">Высокий</option></select></div>
+              <div class="form-group"><label class="form-label">Статус</label><select class="form-select" id="taskStatus"><option value="new">Новая</option><option value="in_progress">В работе</option><option value="completed">Завершена</option></select></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group"><label class="form-label">Срок выполнения</label><input type="date" class="form-input" id="taskDueDate"></div>
+              <div class="form-group"><label class="form-label">План (часы)</label><input type="number" class="form-input" id="taskEstimatedHours" step="0.5"></div>
+            </div>
+            <div class="form-group"><label class="form-label">Описание</label><textarea class="form-textarea" id="taskDescription" rows="3"></textarea></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal('taskModal')">Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Модалка статуса -->
+    <div class="modal-overlay" id="statusModal">
+      <div class="modal" style="max-width: 400px;">
+        <div class="modal-header">
+          <h3><i class="fas fa-edit"></i> Изменить статус</h3>
+          <button class="modal-close" onclick="closeModal('statusModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="currentTaskId">
+          <div class="form-group"><label class="form-label">Статус</label><select class="form-select" id="taskStatusSelect"><option value="new">Новая</option><option value="in_progress">В работе</option><option value="completed">Завершена</option></select></div>
+          <div class="form-group" id="actualHoursGroup" style="display: none;"><label class="form-label">Фактические часы</label><input type="number" class="form-input" id="taskActualHours" step="0.5"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" onclick="closeModal('statusModal')">Отмена</button>
+          <button class="btn btn-primary" onclick="updateTaskStatus()">Сохранить</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+  </div>
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/tasks.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+    document.getElementById("taskStatusSelect")?.addEventListener("change", function() {
+      document.getElementById("actualHoursGroup").style.display = this.value === "completed" ? "block" : "none";
+    });
+    
+    document.addEventListener("DOMContentLoaded", function() {
+      if (typeof setupTaskFilters === 'function') {
+        setupTaskFilters();
+      }
+    });
+  </script>
+</body>
+</html>

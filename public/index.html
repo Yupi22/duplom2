@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>РЖД-ТехСервис | Управление проектами</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+    .feature-card {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+    .feature-icon {
+      width: 60px;
+      height: 60px;
+      background: var(--primary-light);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      font-size: 24px;
+      color: var(--primary);
+    }
+    .feature-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .feature-desc {
+      font-size: 14px;
+      color: var(--gray-500);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <a href="/dashboard.html" class="logo">
+        <div class="logo-icon">Р</div>
+        <div class="logo-text">РЖД <span>ТС</span></div>
+      </a>
+      <nav class="nav">
+        <a href="/login.html" class="nav-item">Войти</a>
+      </nav>
+    </header>
+    <main class="main">
+      <div class="hero">
+        <div class="hero-content">
+          <div class="hero-badge">Профессиональная система учёта</div>
+          <h1 class="hero-title">Управляйте проектами <span>просто и эффективно</span></h1>
+          <p class="hero-description">Система учёта данных для ООО "РЖД-ТехСервис". Все проекты, задачи и финансы в одном месте.</p>
+          <div class="hero-buttons">
+            <a href="/login.html" class="btn btn-primary btn-lg"><i class="fas fa-arrow-right"></i> Войти в систему</a>
+          </div>
+        </div>
+        <div class="hero-illustration"></div>
+      </div>
+      
+      <div style="margin-top: 4rem;">
+        <h2 style="text-align: center; margin-bottom: 2rem; font-size: 28px;">Возможности системы</h2>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-folder"></i></div>
+            <div class="feature-title">Управление проектами</div>
+            <div class="feature-desc">Полный контроль сроков, бюджета и этапов выполнения</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-users"></i></div>
+            <div class="feature-title">База клиентов</div>
+            <div class="feature-desc">Вся информация о заказчиках с историей взаимодействия</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-tasks"></i></div>
+            <div class="feature-title">Учёт задач</div>
+            <div class="feature-desc">Распределение задач между сотрудниками и контроль</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon"><i class="fas fa-ruble-sign"></i></div>
+            <div class="feature-title">Финансовый учёт</div>
+            <div class="feature-desc">Отслеживание расходов по каждому проекту</div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer style="border-top: var(--border); padding: 1.5rem; text-align: center;">
+      <div style="color: var(--gray-500);">© 2026 ООО "РЖД-ТехСервис"</div>
+    </footer>
+  </div>
+</body>
+</html>

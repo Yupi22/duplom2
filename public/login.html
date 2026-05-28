@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход | РЖД-ТехСервис</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px;
+    }
+    .login-card {
+      background: white;
+      max-width: 420px;
+      width: 100%;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+    .login-logo {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      color: white;
+      font-size: 28px;
+      font-weight: 700;
+    }
+    h1 { text-align: center; font-size: 24px; margin-bottom: 8px; color: #333; }
+    .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 14px; }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 8px; font-weight: 500; color: #333; font-size: 14px; }
+    input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.1); }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    button:hover { transform: translateY(-2px); }
+    .error-message {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      display: none;
+      font-size: 14px;
+      text-align: center;
+    }
+    .demo-section { margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; }
+    .demo-title { font-size: 12px; color: #888; margin-bottom: 12px; text-align: center; }
+    .demo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-bottom: 8px;
+      transition: all 0.2s;
+    }
+    .demo-item:hover { background: #eef2ff; transform: translateX(5px); }
+    .demo-email { flex: 1; font-weight: 500; font-size: 13px; }
+    .demo-pass { color: #888; font-size: 12px; }
+    .back-link { display: block; text-align: center; margin-top: 20px; color: #888; text-decoration: none; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="login-logo">Р</div>
+    <h1>РЖД-ТехСервис</h1>
+    <p class="subtitle">Вход в систему учёта</p>
+    
+    <div class="error-message" id="errorMessage"></div>
+    
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Логин или Email</label>
+        <input type="text" id="username" placeholder="ivanov или ivanov@rzd-tech.ru" value="ivanov" required>
+      </div>
+      <div class="form-group">
+        <label>Пароль</label>
+        <input type="password" id="password" placeholder="admin123" value="admin123" required>
+      </div>
+      <button type="submit" id="loginBtn">Войти</button>
+    </form>
+    
+    <div class="demo-section">
+      <div class="demo-title"><i class="fas fa-key"></i> Демо-доступ (нажмите для автозаполнения)</div>
+      <div class="demo-item" onclick="fillLogin('ivanov', 'admin123')">
+        <span class="demo-email">ivanov</span>
+        <span class="demo-pass">admin123</span>
+      </div>
+      <div class="demo-item" onclick="fillLogin('petrov', 'admin123')">
+        <span class="demo-email">petrov</span>
+        <span class="demo-pass">admin123</span>
+      </div>
+      <div class="demo-item" onclick="fillLogin('sidorova', 'admin123')">
+        <span class="demo-email">sidorova</span>
+        <span class="demo-pass">admin123</span>
+      </div>
+    </div>
+    
+    <a href="/" class="back-link">← На главную</a>
+  </div>
+  
+  <script>
+    function fillLogin(username, password) {
+      document.getElementById('username').value = username;
+      document.getElementById('password').value = password;
+    }
+    
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const btn = document.getElementById('loginBtn');
+      const errorDiv = document.getElementById('errorMessage');
+      
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Вход...';
+      errorDiv.style.display = 'none';
+      
+      try {
+        console.log('Отправка запроса:', { username, password });
+        
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+          credentials: 'include'
+        });
+        
+        console.log('Ответ сервера:', response.status);
+        const data = await response.json();
+        console.log('Данные ответа:', data);
+        
+        if (data.success) {
+          console.log('Успешный вход, перенаправление на дашборд');
+          window.location.href = '/dashboard.html';
+        } else {
+          errorDiv.innerHTML = data.error || 'Ошибка входа';
+          errorDiv.style.display = 'block';
+          btn.disabled = false;
+          btn.innerHTML = 'Войти';
+        }
+      } catch (err) {
+        console.error('Ошибка:', err);
+        errorDiv.innerHTML = 'Ошибка соединения с сервером';
+        errorDiv.style.display = 'block';
+        btn.disabled = false;
+        btn.innerHTML = 'Войти';
+      }
+    });
+  </script>
+</body>
+</html>

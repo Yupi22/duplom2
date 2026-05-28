@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Клиенты | РЖД-ТехСервис</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header"></header>
+    <main class="main">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <h2 style="font-size: 24px;">Клиенты</h2>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <div class="search"><i class="fas fa-search"></i><input type="text" class="search-input" id="customerSearch" placeholder="Поиск..." onkeyup="searchCustomers()"></div>
+          <button class="btn btn-primary" onclick="openCustomerModal()"><i class="fas fa-plus"></i> Новый клиент</button>
+        </div>
+      </div>
+      <div class="table-wrapper"><table class="table" id="customersTable"><thead><tr><th>Компания</th><th>Контактное лицо</th><th>Email</th><th></th></tr></thead><tbody><tr><td colspan="4" class="empty-state"><div class="spinner"></div></td></tr></tbody></table></div>
+    </main>
+    <div class="modal-overlay" id="customerModal"><div class="modal"><div class="modal-header"><h3>Клиент</h3><button class="modal-close" onclick="closeModal('customerModal')">&times;</button></div><form onsubmit="saveCustomer(event)"><input type="hidden" id="customerId"><div class="modal-body"><div class="form-group"><label class="form-label">Компания *</label><input type="text" class="form-input" id="customerCompany" required></div><div class="form-group"><label class="form-label">Контактное лицо</label><input type="text" class="form-input" id="customerContact"></div><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;"><div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="customerEmail"></div><div class="form-group"><label class="form-label">Телефон</label><input type="tel" class="form-input" id="customerPhone"></div></div><div class="form-group"><label class="form-label">ИНН</label><input type="text" class="form-input" id="customerINN"></div><div class="form-group"><label class="form-label">КПП</label><input type="text" class="form-input" id="customerKPP"></div><div class="form-group"><label class="form-label">ОГРН</label><input type="text" class="form-input" id="customerOGRN"></div><div class="form-group"><label class="form-label">Адрес</label><textarea class="form-textarea" id="customerAddress" rows="2"></textarea></div></div><div class="modal-footer"><button type="button" class="btn" onclick="closeModal('customerModal')">Отмена</button><button type="submit" class="btn btn-primary">Сохранить</button></div></form></div></div>
+    <div id="toast"></div>
+  </div>
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/customers.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

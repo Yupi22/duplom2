@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Инвентаризация | РЖД-ТехСервис</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .inventory-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-item {
+      background: var(--bg-card);
+      border: var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      text-align: center;
+    }
+    .stat-item .label {
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-bottom: 4px;
+    }
+    .stat-item .value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .filter-bar {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .filter-select {
+      padding: 8px 12px;
+      border: var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .status-badge.in_use { background: #d1fae5; color: #065f46; }
+    .status-badge.in_stock { background: #e0e7ff; color: #3730a3; }
+    .status-badge.repair { background: #fed7aa; color: #9a3412; }
+    .status-badge.written_off { background: #fee2e2; color: #991b1b; }
+    .condition-badge.excellent { background: #d1fae5; color: #065f46; }
+    .condition-badge.good { background: #dbeafe; color: #1e40af; }
+    .condition-badge.satisfactory { background: #fed7aa; color: #9a3412; }
+    .condition-badge.poor { background: #fee2e2; color: #991b1b; }
+    @media (max-width: 768px) {
+      .inventory-stats { grid-template-columns: repeat(2, 1fr); }
+      .filter-bar { flex-direction: column; align-items: stretch; }
+      .filter-select { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header"></header>
+    <main class="main">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <h2 style="font-size: 24px;"><i class="fas fa-boxes"></i> Инвентаризация</h2>
+        <button class="btn btn-primary" onclick="openInventoryModal()"><i class="fas fa-plus"></i> Добавить предмет</button>
+      </div>
+
+      <div class="inventory-stats" id="inventoryStats">
+        <div class="stat-item"><div class="label">Всего предметов</div><div class="value" id="statTotal">0</div></div>
+        <div class="stat-item"><div class="label">В использовании</div><div class="value" id="statInUse">0</div></div>
+        <div class="stat-item"><div class="label">На складе</div><div class="value" id="statInStock">0</div></div>
+        <div class="stat-item"><div class="label">В ремонте</div><div class="value" id="statRepair">0</div></div>
+        <div class="stat-item"><div class="label">Списано</div><div class="value" id="statWrittenOff">0</div></div>
+      </div>
+
+      <div class="filter-bar">
+        <select class="filter-select" id="inventoryTypeFilter" onchange="loadInventory()">
+          <option value="">Все типы</option>
+          <option value="printer">Принтеры</option>
+          <option value="computer">Компьютеры</option>
+          <option value="monitor">Мониторы</option>
+          <option value="chair">Стулья</option>
+          <option value="table">Столы переговорные</option>
+          <option value="desk">Письменные столы</option>
+          <option value="lamp">Лампы</option>
+          <option value="phone">Телефоны</option>
+          <option value="other">Прочее</option>
+        </select>
+        <select class="filter-select" id="inventoryStatusFilter" onchange="loadInventory()">
+          <option value="">Все статусы</option>
+          <option value="in_use">В использовании</option>
+          <option value="in_stock">На складе</option>
+          <option value="repair">В ремонте</option>
+          <option value="written_off">Списано</option>
+        </select>
+        <div class="search" style="flex: 1;">
+          <i class="fas fa-search"></i>
+          <input type="text" class="search-input" id="inventorySearch" placeholder="Поиск..." onkeyup="searchInventory()">
+        </div>
+        <button class="btn btn-outline" onclick="loadInventory()"><i class="fas fa-sync-alt"></i> Обновить</button>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="table" id="inventoryTable">
+          <thead>
+            <tr>
+              <th>Инв. номер</th>
+              <th>Наименование</th>
+              <th>Тип</th>
+              <th>Бренд/Модель</th>
+              <th>Местоположение</th>
+              <th>Ответственный</th>
+              <th>Статус</th>
+              <th>Состояние</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="9" class="empty-state"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- Модалка добавления/редактирования -->
+    <div class="modal-overlay" id="inventoryModal">
+      <div class="modal" style="max-width: 600px;">
+        <div class="modal-header">
+          <h3 id="inventoryModalTitle"><i class="fas fa-plus"></i> Добавить предмет</h3>
+          <button class="modal-close" onclick="closeModal('inventoryModal')">&times;</button>
+        </div>
+        <form onsubmit="saveInventory(event)">
+          <input type="hidden" id="inventoryId">
+          <div class="modal-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label">Инвентарный номер *</label>
+                <input type="text" class="form-input" id="invNumber" required placeholder="INV-XXX">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Наименование *</label>
+                <input type="text" class="form-input" id="itemName" required>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label">Тип *</label>
+                <select class="form-select" id="itemType" required>
+                  <option value="printer">Принтер</option>
+                  <option value="computer">Компьютер/Ноутбук</option>
+                  <option value="monitor">Монитор</option>
+                  <option value="chair">Стул</option>
+                  <option value="table">Стол переговорный</option>
+                  <option value="desk">Письменный стол</option>
+                  <option value="lamp">Лампа</option>
+                  <option value="phone">Телефон</option>
+                  <option value="other">Прочее</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Бренд</label>
+                <input type="text" class="form-input" id="brand">
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label">Модель</label>
+                <input type="text" class="form-input" id="model">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Серийный номер</label>
+                <input type="text" class="form-input" id="serialNumber">
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label">Местоположение</label>
+                <input type="text" class="form-input" id="location" placeholder="Офис, отдел">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Кабинет/комната</label>
+                <input type="text" class="form-input" id="roomNumber" placeholder="№ кабинета">
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label">Ответственный</label>
+                <select class="form-select" id="assignedTo">
+                  <option value="">Не назначен</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Дата покупки</label>
+                <input type="date" class="form-input" id="purchaseDate">
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label">Цена покупки (₽)</label>
+                <input type="number" class="form-input" id="purchasePrice" step="0.01">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Состояние</label>
+                <select class="form-select" id="condition">
+                  <option value="excellent">Отличное</option>
+                  <option value="good">Хорошее</option>
+                  <option value="satisfactory">Удовлетворительное</option>
+                  <option value="poor">Плохое</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Статус</label>
+              <select class="form-select" id="status">
+                <option value="in_use">В использовании</option>
+                <option value="in_stock">На складе</option>
+                <option value="repair">В ремонте</option>
+                <option value="written_off">Списано</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Описание</label>
+              <textarea class="form-textarea" id="description" rows="3" placeholder="Дополнительная информация..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal('inventoryModal')">Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Модалка просмотра -->
+    <div class="modal-overlay" id="viewInventoryModal">
+      <div class="modal" style="max-width: 500px;">
+        <div class="modal-header">
+          <h3><i class="fas fa-info-circle"></i> Детали предмета</h3>
+          <button class="modal-close" onclick="closeModal('viewInventoryModal')">&times;</button>
+        </div>
+        <div class="modal-body" id="inventoryDetails"></div>
+        <div class="modal-footer">
+          <button class="btn" onclick="closeModal('viewInventoryModal')">Закрыть</button>
+          <button class="btn btn-primary" id="editFromViewBtn">Редактировать</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+  </div>
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/inventory.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

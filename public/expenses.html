@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Расходы | РЖД-ТехСервис</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header"></header>
+    <main class="main">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <h2 style="font-size: 24px;"><i class="fas fa-ruble-sign"></i> Расходы</h2>
+        <button class="btn btn-primary" onclick="openExpenseModal()"><i class="fas fa-plus"></i> Добавить расход</button>
+      </div>
+      
+      <!-- Блок статистики -->
+      <div class="stats-grid" style="margin-bottom: 1.5rem;">
+        <div class="stat-card">
+          <div class="stat-title">Всего расходов</div>
+          <div class="stat-value" id="totalAmount" style="color: var(--primary);">0 ₽</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Оплачено</div>
+          <div class="stat-value" id="paidAmount" style="color: #10b981;">0 ₽</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Ожидает оплаты</div>
+          <div class="stat-value" id="pendingAmount" style="color: #f59e0b;">0 ₽</div>
+        </div>
+      </div>
+      
+      <!-- Фильтры -->
+      <div style="display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap;">
+        <select class="form-select" id="expenseProjectFilter" style="width: auto;">
+          <option value="">Все проекты</option>
+        </select>
+        <select class="form-select" id="expenseStatusFilter" style="width: auto;">
+          <option value="">Все статусы</option>
+          <option value="pending">Ожидает</option>
+          <option value="paid">Оплачено</option>
+        </select>
+      </div>
+      
+      <!-- Таблица расходов -->
+      <div class="table-wrapper">
+        <table class="table" id="expensesTable">
+          <thead>
+            <tr>
+              <th>Дата</th>
+              <th>Проект</th>
+              <th>Тип</th>
+              <th>Описание</th>
+              <th>Сумма</th>
+              <th>Статус</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="7" class="empty-state"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- Модалка добавления расхода -->
+    <div class="modal-overlay" id="expenseModal">
+      <div class="modal" style="max-width: 500px;">
+        <div class="modal-header">
+          <h3><i class="fas fa-plus"></i> Добавить расход</h3>
+          <button class="modal-close" onclick="closeModal('expenseModal')">&times;</button>
+        </div>
+        <form onsubmit="saveExpense(event)">
+          <div class="modal-body">
+            <div class="form-group">
+              <label class="form-label">Проект *</label>
+              <select class="form-select" id="expenseProject" required>
+                <option value="">Выберите проект</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Тип расхода *</label>
+              <select class="form-select" id="expenseType" required>
+                <option value="">Выберите тип</option>
+                <option value="hosting">Хостинг</option>
+                <option value="domain">Домен</option>
+                <option value="ssl">SSL</option>
+                <option value="development">Разработка</option>
+                <option value="design">Дизайн</option>
+                <option value="other">Другое</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Сумма (₽) *</label>
+              <input type="number" class="form-input" id="expenseAmount" step="0.01" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Дата расхода</label>
+              <input type="date" class="form-input" id="expenseDate">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Статус оплаты</label>
+              <select class="form-select" id="expensePaymentStatus">
+                <option value="pending">Ожидает оплаты</option>
+                <option value="paid">Оплачено</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Описание</label>
+              <textarea class="form-textarea" id="expenseDescription" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Номер счёта</label>
+              <input type="text" class="form-input" id="expenseInvoiceNumber">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal('expenseModal')">Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+  </div>
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/expenses.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

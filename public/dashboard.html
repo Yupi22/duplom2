@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Дашборд | РЖД-ТехСервис</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header"></header>
+    <main class="main">
+      <h2 style="margin-bottom: 1.5rem; font-size: 24px;">Панель управления</h2>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-title">Активные проекты</div><div class="stat-value" id="activeProjects">0</div></div>
+        <div class="stat-card"><div class="stat-title">Всего проектов</div><div class="stat-value" id="totalProjects">0</div></div>
+        <div class="stat-card"><div class="stat-title">Клиенты</div><div class="stat-value" id="totalCustomers">0</div></div>
+        <div class="stat-card"><div class="stat-title">Сотрудники</div><div class="stat-value" id="totalEmployees">0</div></div>
+        <div class="stat-card"><div class="stat-title">Активных сотрудников</div><div class="stat-value" id="activeEmployees">0</div></div>
+        <div class="stat-card"><div class="stat-title">Задачи в работе</div><div class="stat-value" id="pendingTasks">0</div></div>
+        <div class="stat-card"><div class="stat-title">Завершённые задачи</div><div class="stat-value" id="completedTasks">0</div></div>
+        <div class="stat-card"><div class="stat-title">Всего расходов</div><div class="stat-value" id="totalExpenses">0 ₽</div></div>
+        <div class="stat-card"><div class="stat-title">Оплачено расходов</div><div class="stat-value" id="paidExpenses">0 ₽</div></div>
+      </div>
+      <div class="cards-grid">
+        <div class="section-card"><div class="section-header"><h3><i class="fas fa-chart-line"></i> Активные проекты</h3></div><div class="table-wrapper"><table class="table" id="recentProjectsTable"><thead><tr><th>Проект</th><th>Клиент</th><th>Статус</th><th></th></tr></thead><tbody><tr><td colspan="4" class="empty-state"><div class="spinner"></div></td></tr></tbody></table></div></div>
+        <div class="section-card"><div class="section-header"><h3><i class="fas fa-users"></i> Сотрудники</h3></div><div class="table-wrapper"><table class="table" id="employeesTable"><thead><tr><th>Сотрудник</th><th>Должность</th><th>Отдел</th></tr></thead><tbody><tr><td colspan="3" class="empty-state"><div class="spinner"></div></td></tr></tbody></table></div></div>
+        <div class="section-card"><div class="section-header"><h3><i class="fas fa-tasks"></i> Последние задачи</h3></div><div class="table-wrapper"><table class="table" id="recentTasksTable"><thead><tr><th>Задача</th><th>Проект</th><th>Статус</th><th></th></tr></thead><tbody><tr><td colspan="4" class="empty-state"><div class="spinner"></div></td></tr></tbody></table></div></div>
+      </div>
+    </main>
+    <div id="toast"></div>
+  </div>
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/dashboard.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

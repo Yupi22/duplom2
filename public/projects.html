@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Проекты | РЖД-ТехСервис</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header"></header>
+    <main class="main" id="projectsPage">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <h2 style="font-size: 24px;"><i class="fas fa-folder"></i> Проекты</h2>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <div class="search"><i class="fas fa-search"></i><input type="text" class="search-input" id="projectSearch" placeholder="Поиск..."></div>
+          <button class="btn btn-primary" onclick="openProjectModal()"><i class="fas fa-plus"></i> Новый проект</button>
+        </div>
+      </div>
+      
+      <div class="filters">
+        <button class="filter-item active" data-filter="all">Все</button>
+        <button class="filter-item" data-filter="in_progress">В работе</button>
+        <button class="filter-item" data-filter="planned">План</button>
+        <button class="filter-item" data-filter="completed">Завершённые</button>
+      </div>
+      
+      <div class="table-wrapper">
+        <table class="table" id="projectsTable">
+          <thead>
+            <tr>
+              <th>Название</th>
+              <th>Клиент</th>
+              <th>Менеджер</th>
+              <th>Начало</th>
+              <th>Окончание</th>
+              <th>Бюджет</th>
+              <th>Потрачено</th>
+              <th>Остаток</th>
+              <th>Статус</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="10" class="empty-state"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- Модалка проекта -->
+    <div class="modal-overlay" id="projectModal">
+      <div class="modal" style="max-width: 550px;">
+        <div class="modal-header">
+          <h3 id="projectModalTitle"><i class="fas fa-plus"></i> Добавить проект</h3>
+          <button class="modal-close" onclick="closeModal('projectModal')">&times;</button>
+        </div>
+        <form id="projectForm" onsubmit="saveProject(event)">
+          <input type="hidden" id="projectId">
+          <div class="modal-body">
+            <div class="form-group"><label class="form-label">Название *</label><input type="text" class="form-input" id="projectName" required></div>
+            <div class="form-group"><label class="form-label">Клиент</label><select class="form-select" id="projectCustomer"><option value="">Выберите клиента</option></select></div>
+            <div class="form-group"><label class="form-label">Менеджер</label><select class="form-select" id="projectManager"><option value="">Выберите менеджера</option></select></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group"><label class="form-label">Дата начала</label><input type="date" class="form-input" id="projectStartDate"></div>
+              <div class="form-group"><label class="form-label">Дата окончания</label><input type="date" class="form-input" id="projectEndDate"></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group"><label class="form-label">Бюджет (₽)</label><input type="number" class="form-input" id="projectBudget" step="1000"></div>
+              <div class="form-group"><label class="form-label">Статус</label><select class="form-select" id="projectStatus"><option value="planned">План</option><option value="in_progress">В работе</option><option value="completed">Завершён</option><option value="on_hold">Приостановлен</option></select></div>
+            </div>
+            <div class="form-group"><label class="form-label">Описание</label><textarea class="form-textarea" id="projectDescription" rows="3"></textarea></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" onclick="closeModal('projectModal')">Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+  </div>
+  <script src="/js/utils.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/projects.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+    // Инициализация фильтров после загрузки страницы
+    document.addEventListener("DOMContentLoaded", function() {
+      if (typeof setupProjectFilters === 'function') {
+        setupProjectFilters();
+      }
+    });
+  </script>
+</body>
+</html>
